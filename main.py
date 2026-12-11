@@ -47,6 +47,11 @@ def validate_entry(text, max_length=MAX_LENGTH):
     return text
 
 
+def entry_word_count(text):
+    """Return the number of whitespace-separated words in the entry."""
+    return len(text.split())
+
+
 def write_entry(path, text):
     """Atomically write the validated entry to path with mode 0644."""
     directory = os.path.dirname(path) or "."
@@ -88,11 +93,14 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         entry = validate_entry(ENTRY, max_length=args.max_length)
+        words = entry_word_count(entry)
         write_entry(args.output, entry)
     except (ValueError, OSError) as exc:
         print("error: failed to produce entry: %s" % exc, file=sys.stderr)
         return 1
-    print("wrote %d characters to %s" % (len(entry), args.output))
+    print(
+        "wrote %d characters (%d words) to %s" % (len(entry), words, args.output)
+    )
     return 0
 
 
